@@ -3,65 +3,62 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"os"
 	"strconv"
 	"strings"
 )
 
-func main() {
-	fmt.Println("Hi Abhishek.Veeramalla, I am a calculator app ....")
-
-	for {
-		// Read input from the user
-		reader := bufio.NewReader(os.Stdin)
-		fmt.Print("Enter any calculation (Example: 1 + 2 (or) 2 * 5 -> Please maintain spaces as shown in example): ")
-		text, _ := reader.ReadString('\n')
-
-		// Trim the newline character from the input
-		text = strings.TrimSpace(text)
-
-		// Check if the user entered "exit" to quit the program
-		if text == "exit" {
-			break
+func calculate(fields []string) (int, error) {
+	if len(fields) != 3 {
+		return 0, fmt.Errorf("expected two integers and an operator")
+	}
+	left, leftErr := strconv.Atoi(fields[0])
+	right, rightErr := strconv.Atoi(fields[2])
+	if leftErr != nil || rightErr != nil {
+		return 0, fmt.Errorf("operands must be integers")
+	}
+	switch fields[1] {
+	case "+":
+		return left + right, nil
+	case "-":
+		return left - right, nil
+	case "*":
+		return left * right, nil
+	case "/":
+		if right == 0 {
+			return 0, fmt.Errorf("cannot divide by zero")
 		}
-
-		// Split the input into two parts: the left operand and the right operand
-		parts := strings.Split(text, " ")
-		if len(parts) != 3 {
-			fmt.Println("Invalid input. Try again.")
-			continue
-		}
-
-		// Convert the operands to integers
-		left, err := strconv.Atoi(parts[0])
-		if err != nil {
-			fmt.Println("Invalid input. Try again.")
-			continue
-		}
-		right, err := strconv.Atoi(parts[2])
-		if err != nil {
-			fmt.Println("Invalid input. Try again.")
-			continue
-		}
-
-		// Perform the calculation based on the operator
-		var result int
-		switch parts[1] {
-		case "+":
-			result = left + right
-		case "-":
-			result = left - right
-		case "*":
-			result = left * right
-		case "/":
-			result = left / right
-		default:
-			fmt.Println("Invalid operator. Try again.")
-			continue
-		}
-
-		// Print the result
-		fmt.Printf("Result: %d\n", result)
+		return left / right, nil
+	default:
+		return 0, fmt.Errorf("unknown operator")
 	}
 }
 
+func run(in io.Reader, out io.Writer) error {
+	fmt.Fprintln(out, "Hi Abhishek.Veeramalla, I am a calculator app ....")
+	scanner := bufio.NewScanner(in)
+	for {
+		fmt.Fprint(out, "Enter a calculation (for example, 1 + 2) or exit: ")
+		if !scanner.Scan() {
+			return scanner.Err()
+		}
+		line := strings.TrimSpace(scanner.Text())
+		if line == "exit" {
+			return nil
+		}
+		result, err := calculate(strings.Fields(line))
+		if err != nil {
+			fmt.Fprintf(out, "Invalid calculation: %s\n", err)
+			continue
+		}
+		fmt.Fprintf(out, "Result: %d\n", result)
+	}
+}
+
+func main() {
+	if err := run(os.Stdin, os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
