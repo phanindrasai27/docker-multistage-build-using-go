@@ -2,6 +2,6 @@
 
 ## Unreleased
 
-- Document the terminal example and the checked-in single-stage container recipe.
-- Keep reading calculations from piped input until EOF or `exit`; report bad input and division by zero without stopping the next calculation.
-- Exercise the command loop and arithmetic errors in CI.
+- Replace the prior tutorial calculator with a standalone line-counting command.
+- Build a static executable in one stage and copy only the executable into a non-root runtime image.
+- Add reproducible local examples, program tests and a container smoke test.

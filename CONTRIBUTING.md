@@ -1,12 +1,12 @@
 # Contributing
 
-Use Go 1.26. From a clone, run:
+Use Go 1.26. The command and its tests are in `cmd/line-tally/`; the two-stage Dockerfile is at the root. Start here:
 
 ```sh
 go test ./...
-printf '8 / 3\nexit\n' | go run .
+printf 'sun\n\nmoon\n' | go run ./cmd/line-tally
 ```
 
-`calculator.go` implements the CLI and `calculator_test.go` checks its behavior. They sit beside the Dockerfile in this small project. If you change the container, report how you built and ran the image separately; the Go tests do not do that.
+If you touch the Dockerfile, build and run the image using the commands in [the README](README.md#build-and-run-the-image) and record the output. Do not copy tutorial code without a license that permits redistribution.
 
-Fork the repo if needed, use a branch from `main`, and write a short commit subject describing the change. Add a failing regression test for a bug fix. The maintainer checks test output and end-user behavior before merging. Wait for `go-tests` on the pull request. There is no published review turnaround.
+Fork the repo if needed, branch from `main`, and write a short commit subject that describes the change. Bug fixes should include regression tests. The maintainer checks the test and container results before merging. Wait for the `go-tests` and `image-smoke` jobs. There is no published review turnaround.

@@ -1,25 +1,26 @@
-# Go calculator container example
+# Go multi-stage container example
 
-A small terminal calculator for people learning how to run a Go program and package it in a container. It adds, subtracts, multiplies and divides integers. Division truncates toward zero.
+A standalone example for Go developers learning multi-stage Docker builds. It builds `line-tally`, a small program that reports the number of input lines and the number that contain non-whitespace text.
 
-## Run it locally
+## Run it with Go
 
 Use Go 1.26. From a clone:
 
 ```sh
-go run .
+printf 'sun\n\nmoon\n' | go run ./cmd/line-tally
 ```
 
-Type `8 / 3` and press Enter. The program prints `Result: 2`. Type `exit` or close standard input to quit. You can also run a repeatable example directly:
+Expected output: `lines=3 nonblank=2`. The program reads standard input until EOF.
+
+## Build and run the image
 
 ```sh
-printf '8 / 3\nexit\n' | go run .
+docker build -t line-tally .
+printf 'sun\n\nmoon\n' | docker run --rm -i line-tally
 ```
 
-## Container recipe
+The first stage compiles a static binary. The final `scratch` image contains only that binary and runs as numeric user `65532`. The workflow tests the Go program and separately checks the container output.
 
-Despite the repository name, the checked-in [Dockerfile](Dockerfile) is single-stage. The `build` label names its only stage; there is no separate runtime stage. CI currently verifies the Go program, not the image.
+The two-stage build is based on a pattern learned from [Abhishek Veeramalla's Go multi-stage Docker lesson](https://github.com/iam-veeramalla/Docker-Zero-to-Hero/blob/main/examples/golang-multi-stage-docker-build/Dockerfile). The program and Dockerfile in this version are separate implementations. This repository does not grant a license for the tutorial's files or for earlier revisions that contained them.
 
-## Contribute
-
-Run `go test ./...`. See [CONTRIBUTING.md](CONTRIBUTING.md) for where the tests live and [CHANGELOG.md](CHANGELOG.md) for unreleased changes.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for review steps and [CHANGELOG.md](CHANGELOG.md) for unreleased changes.
